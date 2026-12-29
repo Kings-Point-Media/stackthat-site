@@ -3,22 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stack That Stats</title>
-<meta name="description" content="Stack That Stats is a private tool that reads our own YouTube channels' statistics.">
+<title>Stack That — Security Checklists &amp; Engineering Guides</title>
+<meta name="description" content="Primary-sourced developer security checklists, patch guides, and engineering benchmarks from Stack That.">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<header><a href="/">Stack That Stats</a></header>
+<header>
+  <a href="/">Stack That</a>
+  <nav class="nav" aria-label="Primary">
+    <a href="/guides/claude-gemini-security-dec-2026/">Dec 29 Security Checklist</a>
+    <a href="https://www.youtube.com/@StackThat">YouTube</a>
+    <a href="/privacy/">Privacy</a>
+  </nav>
+</header>
 <main>
-<h1>Stack That Stats</h1>
-<p>Stack That Stats is a private tool that reads the YouTube statistics of our own channels, so we can see how our videos are doing.</p>
-<p>It is used only by us. There is no public sign-up.</p>
-<p>It has read-only access: it cannot upload, edit, delete or publish anything.</p>
-<p>It uses YouTube API Services.</p>
-<p><a href="/privacy/">Privacy policy</a></p>
-<h2>Contact</h2>
-<p><a href="mailto:hello@stackthat.xyz">hello@stackthat.xyz</a></p>
+  <h1>Developer Security Checklists &amp; Benchmarks</h1>
+  <p class="lede">Primary-sourced advisories, step-by-step patches, and live engineering tests. Zero scripts, zero trackers, zero cookies.</p>
+
+  <section class="card card-coral">
+    <span class="pill pill-coral">Updated Dec 29, 2026</span>
+    <h2>3 Security Shocks Hit Claude &amp; Gemini Developers — Patch Tonight</h2>
+    <p>Summary of the three verified late-December 2026 incidents — Google's Gemini 4 testing server breach (disclosed Dec 29), active Vite RCE <code>CVE-2026-140097</code> (CVSS 9.1) targeting Claude Code and Gemini CLI tokens, and Claude Desktop's removed <code>Umber Finch</code> module — with every primary vendor and government advisory linked.</p>
+    <ul class="checklist">
+      <li><strong>1. Patch Vite immediately</strong>Upgrade to <code>8.3.7+</code> (or <code>6.4.6</code>, <code>7.3.8</code>, <code>8.1.7</code>, <code>8.2.5</code>) to close <code>CVE-2026-140097</code>.</li>
+      <li><strong>2. Stop binding dev servers publicly</strong>Remove <code>--host</code> / <code>server.host: true</code> on exposed machines and keep local dev servers on <code>localhost</code>.</li>
+      <li><strong>3. Update Claude Desktop &amp; rotate exposed keys</strong>Upgrade to <code>20.3155.2+</code> and rotate any Claude Code, Gemini CLI, or Codex tokens used on an exposed dev host.</li>
+    </ul>
+    <a class="btn" href="/guides/claude-gemini-security-dec-2026/">Open full advisory links &amp; commands &rarr;</a>
+  </section>
+
+  <section class="stats-note" aria-labelledby="stats-heading">
+    <h2 id="stats-heading">Stack That Stats</h2>
+    <p>Stack That Stats is a private tool that reads the YouTube statistics of our own channels, so we can see how our videos are doing. It is used only by us. There is no public sign-up. It has read-only access: it cannot upload, edit, delete or publish anything. It uses YouTube API Services.</p>
+    <p><a href="/privacy/">Privacy policy</a> &middot; Contact: <a href="mailto:hello@stackthat.xyz">hello@stackthat.xyz</a></p>
+  </section>
 </main>
-<footer><a href="/privacy/">Privacy policy</a></footer>
+<footer>
+  <span>Stack That &middot; No cookies, no analytics, no scripts.</span>
+  <a href="/privacy/">Privacy policy</a>
+</footer>
 </body>
 </html>

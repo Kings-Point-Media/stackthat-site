@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude &amp; Gemini Security Advisory Checklist (Dec 29, 2026) | Stack That</title>
+<meta name="description" content="Primary advisories and 3-step patch checklist for the Google Gemini 4 testing breach, Vite CVE-2026-140097 (CVSS 9.1), and Claude Desktop Umber Finch.">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <a href="/">Stack That</a>
+  <nav class="nav" aria-label="Primary">
+    <a href="/">Home</a>
+    <a href="https://www.youtube.com/watch?v=Q1kcj2fG-ig">Watch Short</a>
+    <a href="/privacy/">Privacy</a>
+  </nav>
+</header>
+<main>
+  <span class="pill pill-coral">Verified Dec 29, 2026</span>
+  <h1>3 Security Shocks Hit Claude &amp; Gemini Developers (Patch Tonight)</h1>
+  <p class="meta">Companion checklist for <a href="https://www.youtube.com/watch?v=Q1kcj2fG-ig">our 54-second breakdown on YouTube</a>. Every date, version number, and claim below links directly to its primary vendor, government, or researcher disclosure.</p>
+
+  <section class="card card-emerald">
+    <span class="pill pill-emerald">Run Tonight · 2 Minutes</span>
+    <h2>3-Step Developer Patch Checklist</h2>
+    <ul class="checklist">
+      <li>
+        <strong>1. Patch Vite to a fixed release</strong>
+        Safe versions for <code>CVE-2026-140097</code>: <code>6.4.6</code>, <code>7.3.8</code>, <code>8.1.7</code>, <code>8.2.5</code>, or <code>8.3.7+</code>.
+      </li>
+      <li>
+        <strong>2. Audit exposed dev ports</strong>
+        Check scripts and containers for <code>--host</code>, <code>0.0.0.0</code>, or <code>server.host</code>. Default Vite bindings on <code>localhost</code> are not exposed to external scanners.
+      </li>
+      <li>
+        <strong>3. Update Claude Desktop and rotate exposed tokens</strong>
+        Update Claude Desktop to <code>20.3155.2+</code> (removes the disabled <code>umber-finch.bin</code> module). If any machine ran an unpatched exposed Vite dev server, rotate local Claude Code, Gemini CLI, Codex, and cloud keys immediately.
+      </li>
+    </ul>
+    <h3>Quick terminal check</h3>
+<pre><code># 1. Check installed Vite version in your project
+npx vite --version
+
+# 2. Check package.json scripts for public --host exposure
+grep -rn "\-\-host" package.json vite.config.* 2&gt;/dev/null
+
+# 3. Upgrade Vite (example for Vite 8 branch)
+npm install -D vite@^8.3.7</code></pre>
+  </section>
+
+  <section class="card card-indigo">
+    <span class="pill pill-indigo">Incident 1 · Dec 24–25 (Disclosed Dec 29)</span>
+    <h2>Google Gemini 4 Testing Environment Breach</h2>
+    <p>On December 29, 2026, Google disclosed that an attacker exploited a vulnerability involving an employee credential on December 24–25 to access a standalone cloud testing environment hosting Gemini models. The intruder copied model code for versions of <strong>Gemini 4 Hydrogen</strong> and <strong>Gemini 4 Carbon</strong>.</p>
+    <p>Google blocked the attacker's access, involved law enforcement, and reported no signs of model tampering, insider involvement, unauthorized access to customer, user, or training data, or exposure of unreleased next-generation models.</p>
+    <p><strong>Primary source:</strong> <a href="https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/">Google Security Blog — Unauthorized exfiltration from a testing environment</a></p>
+  </section>
+
+  <section class="card card-coral">
+    <span class="pill pill-coral">Incident 2 · Active Exploit · CVSS 9.1</span>
+    <h2>Vite Dev Server RCE (CVE-2026-140097) Stealing Developer Tokens</h2>
+    <p><code>CVE-2026-140097</code> (CVSS 9.1) affects Vite dev servers from <code>4.0.0</code> through <code>8.3.6</code> when exposed to a network via <code>--host</code> or <code>server.host</code>. Improper escaping in virtual module identifiers allows unauthenticated remote file reads and code execution in the dev server process.</p>
+    <p>Active in-the-wild campaigns are scanning exposed dev servers, planting an in-memory backdoor at <code>/_sw_rpc</code>, and harvesting local developer credentials — specifically targeting <strong>Claude Code</strong> tokens (including macOS Keychain copies), <strong>Gemini CLI</strong> credentials, and <strong>OpenAI Codex</strong> auth tokens. Production builds and default <code>localhost</code>-only setups are unaffected.</p>
+    <p><strong>Primary sources:</strong></p>
+    <ul class="sources">
+      <li><a href="https://nvd.nist.gov/vuln/detail/cve-2026-140097">NIST National Vulnerability Database — CVE-2026-140097</a></li>
+      <li><a href="https://github.com/vitejs/vite/security/advisories">Vite Official GitHub Security Advisories</a></li>
+    </ul>
+  </section>
+
+  <section class="card card-amber">
+    <span class="pill pill-amber">Incident 3 · Dec 15–29 Timeline</span>
+    <h2>Claude Desktop "Umber Finch" Fingerprinting Module</h2>
+    <p>On December 27, 2026, independent developers reverse-engineering Claude Desktop discovered an undisclosed, encrypted module (<code>umber-finch.bin</code>) that ran between December 15 and December 27. Offline testing on Windows recorded 153 system queries producing a 136-field device report covering hardware identifiers, disk encryption, antivirus posture, VPN/proxy settings, and virtual machine flags.</p>
+    <p>Anthropic apologized for the lack of transparency, stated the code was an overbroad anti-fraud test targeting under 10% of individual consumer accounts (excluding Team, Enterprise, API, and Claude Code terminal accounts, and never reading chats or documents), disabled the test, pledged to delete all collected data, and shipped <strong>Claude Desktop 20.3155.2</strong> removing the module.</p>
+    <p><strong>Primary sources:</strong></p>
+    <ul class="sources">
+      <li><a href="https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude">Anthropic Support — Removing a fraud prevention test from Claude</a></li>
+      <li><a href="https://github.com/LiteLoaderCC/LiteloaderCC/blob/main/docs/device-check-umber-finch-conclusions.md">LiteLoaderCC Technical Analysis — device-check-umber-finch-conclusions.md</a></li>
+    </ul>
+  </section>
+</main>
+<footer>
+  <a href="/">&larr; Back to Stack That</a>
+  <a href="/privacy/">Privacy policy</a>
+</footer>
+</body>
+</html>

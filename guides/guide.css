@@ -1,0 +1,7 @@
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem;line-height:1.45}
+th,td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+pre{overflow-x:auto;padding:.75rem 1rem;border:1px solid var(--line);border-radius:6px;font-size:.85rem}
+code{font-size:.9em;overflow-wrap:anywhere}
+.note{border-left:3px solid var(--link);padding-left:1rem}
+li{margin:.3rem 0}

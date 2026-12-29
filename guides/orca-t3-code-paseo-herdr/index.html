@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orca, T3 Code, Paseo, Herdr: what to check before your agent runs | Stack That</title>
+<meta name="description" content="We installed four tools that run coding agents side by side. Permission defaults, git worktrees, paired phones and telemetry, with what we did not test.">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/guides/guide.css">
+</head>
+<body>
+<header><a href="/">Stack That</a></header>
+<main>
+<h1>Orca, T3 Code, Paseo, Herdr: what to check before your agent runs</h1>
+<p>Tested 29 December 2026. All four tools release often, so check again on your version.</p>
+<p class="note"><strong>Disclosure:</strong> we use T3 Code every day. This is not a blind test. We say below whether we ran something, read it in the code or docs, or did not test it.</p>
+
+<h2>The five-minute checklist</h2>
+<ul>
+<li><strong>Permission mode.</strong> Orca: Settings → Agents → Agent permissions → Manual. T3 Code: Settings → Threads → New threads → Permissions → Supervised. Claude Code on its own: <code>claude --permission-mode default</code>.</li>
+<li><strong>Who can connect.</strong> Set a password before you let another device reach the tool. Remove phones you no longer use. Treat every pairing link like a password.</li>
+<li><strong>What the agent can reach.</strong> A git worktree does not limit it. Use a container, a virtual machine or a separate user account.</li>
+<li><strong>What is sent out.</strong> Set the telemetry options below before you launch.</li>
+</ul>
+
+<h2>How we tested</h2>
+<p>Orca 1.4.326, T3 Code 0.1.18, Paseo 0.23.0 and Herdr 0.9.5 (the terminal version, not the newer Herdr app), each in throwaway Debian containers with no real code, keys or logins. The sample project was two small files and one failing test. Two jobs ran in parallel, each in its own git worktree, using OpenCode 1.19.6 with a free model.</p>
+<p>No paid agent did any work, so we do not compare speed or code quality. "Phone" means a browser at phone size, not a real phone.</p>
+
+<h2>Results</h2>
+<div class="scroll"><table>
+<tr><th></th><th>Orca</th><th>T3 Code</th><th>Paseo</th><th>Herdr</th></tr>
+<tr><th>Both jobs finished</th><td>Yes</td><td>Yes</td><td>Yes, after a failed first launch</td><td>Yes, after a manual Enter</td></tr>
+<tr><th>Install time</th><td>3.4 s (server only)</td><td>9.2 s</td><td>45 s and 53 s</td><td>1.0 s</td></tr>
+<tr><th>Server memory, idle after both jobs</th><td>about 465 MB</td><td>about 350 MB</td><td>about 315 MB</td><td>about 22 MB</td></tr>
+<tr><th>Desktop app, first screen</th><td>about 610 MB</td><td>about 600 MB</td><td>about 590 MB</td><td>no desktop app</td></tr>
+</table></div>
+<p>Memory is one sample each, with agents not counted, and the desktop figures come from a virtual display. Each OpenCode process used roughly 0.4 to 1.5 GB, so the agents weigh more than the tool. Install times are from one machine on a fast connection. We did not time startup or try diff comments.</p>
+
+<h3>What broke</h3>
+<ul>
+<li><strong>Paseo:</strong> the first launch failed with <code>Timed out refreshing OpenCode after 120000ms</code> on four clean installs out of four. Restarting it and listing models once fixed it.</li>
+<li><strong>Herdr:</strong> in four of five tries, one of two scripted prompts did not run. Typing by hand worked. We do not know whether Herdr or OpenCode caused it.</li>
+<li><strong>T3 Code:</strong> OpenCode is off by default, so our first run stopped until we turned it on.</li>
+<li><strong>Orca:</strong> it once reported a successful launch when the agent was not on the path. The path mistake was ours.</li>
+</ul>
+
+<h2>1. Permission defaults</h2>
+<p>We replaced <code>claude</code> with a small stand-in that only writes down how it was started.</p>
+<div class="scroll"><table>
+<tr><th>Tool</th><th>What we captured</th><th>What it means</th></tr>
+<tr><td>Orca</td><td><code>--dangerously-skip-permissions</code></td><td>Bypass is the default (<a href="https://orca.dev/docs/agents/supported">Orca docs</a>). Choose Manual.</td></tr>
+<tr><td>T3 Code</td><td><code>--permission-mode=bypassPermissions</code></td><td>New threads default to Full access (<a href="https://github.com/pingdotgg/t3code/blob/v0.1.18/docs/user/permission-modes.md">T3 docs</a>). Choose Supervised.</td></tr>
+<tr><td>Paseo</td><td><code>--permission-mode=default</code> (started from the command line)</td><td>That mode asks. Its source sets <code>auto</code> as the Claude default, so check what your app screen shows. We did not run that screen.</td></tr>
+<tr><td>Herdr</td><td>plain <code>claude</code></td><td>Claude Code's own settings apply.</td></tr>
+</table></div>
+<p>Plain <code>claude</code> does not mean it asks every time. From version 2.1.283, terminal sessions start in <code>auto</code> mode, where a classifier reviews actions, unless your settings or availability say otherwise. Bypass mode still stops a few actions, and Claude Code's docs list it for isolated containers and virtual machines only (<a href="https://code.claude.com/docs/en/permission-modes">permission modes</a>).</p>
+<p>We did not run the stricter modes.</p>
+
+<h2>2. A git worktree does not protect your home folder</h2>
+<p>We ran this with plain git in a throwaway container with no network, a made-up home folder and a fake secret.</p>
+<pre>git init project && cd project
+echo hello > app.txt && git add app.txt && git commit -m init
+git worktree add ../agent-worktree -b agent-task
+cd ../agent-worktree
+cat "$HOME/.fake-cloud/credentials"        # reads the fake secret
+echo test > "$HOME/marker.txt"             # writes into the home folder
+echo change >> ../project/app.txt          # edits the main checkout
+git rev-parse --git-common-dir             # shared repository folder</pre>
+<p>All of it worked. We then added a <code>pre-commit</code> hook from the worktree, and it ran on the next commit in the main checkout.</p>
+<p>Try it only in a throwaway container. This shows what git does; it does not test any tool's or agent's own sandbox.</p>
+
+<h2>3. What another device can do</h2>
+<ul>
+<li><strong>Orca:</strong> its docs say a paired phone can read workspace files, send terminal input and control agents (<a href="https://orca.dev/docs/mobile">mobile</a>). Not tested with a phone.</li>
+<li><strong>T3 Code:</strong> in the source, a link from <code>t3 pair</code> with no scope option grants the standard set, which includes terminal control, file writes and managing access (<a href="https://github.com/pingdotgg/t3code/blob/v0.1.18/packages/contracts/src/auth.ts">scopes</a>). Narrow it with <code>--scope</code>, for example <code>--scope orchestration:read</code> (<a href="https://github.com/pingdotgg/t3code/blob/v0.1.18/docs/user/remote-access.md">docs</a>). We did not run a narrowed link.</li>
+<li><strong>Paseo:</strong> a collaborator can still run code in workspaces (<a href="https://paseo.sh/docs/server/access-and-permissions">roles</a>). It listens only on its own machine by default. When we opened it to the network with no password, a second device got in with no sign-in. Run <code>paseo daemon set-password</code> first.</li>
+<li><strong>Herdr:</strong> remote use is over SSH, which gives whatever that user account can do.</li>
+</ul>
+
+<h3>Relay or your own private network</h3>
+<div class="scroll"><table>
+<tr><th>Tool</th><th>Relay, per its docs</th><th>Did we run it?</th></tr>
+<tr><td>Paseo</td><td>Off on new installs. <a href="https://paseo.sh/docs/security/relay-encryption">End to end encrypted</a>.</td><td>Yes. We did not check the encryption on the wire.</td></tr>
+<tr><td>Orca</td><td><a href="https://orca.dev/docs/mobile">Needs an Orca sign-in</a>. We found no end-to-end statement on its mobile or privacy pages.</td><td>No</td></tr>
+<tr><td>T3 Code</td><td><a href="https://github.com/pingdotgg/t3code/blob/v0.1.18/docs/internals/06_t3-connect.md">Encrypted on each hop over a Cloudflare tunnel</a>, with no extra key exchange of its own.</td><td>No</td></tr>
+<tr><td>Herdr</td><td>None. SSH.</td><td>SSH: yes</td></tr>
+</table></div>
+<p>Tailscale gives your devices a private network in place of a vendor relay. We did not test it.</p>
+
+<h2>4. Telemetry</h2>
+<p>We read these in docs and source. We did not capture network traffic.</p>
+<ul>
+<li><strong>T3 Code:</strong> usage events are on at the "Minimal" level by default. Choose Off, or set <code>DO_NOT_TRACK=1</code> before starting. The mobile app's crash reports have separate switches (<a href="https://github.com/pingdotgg/t3code/blob/v0.1.18/docs/user/telemetry.md">docs</a>).</li>
+<li><strong>Orca:</strong> <code>DO_NOT_TRACK=1</code> or <code>ORCA_TELEMETRY_DISABLED=1</code> turns off product telemetry. Accounts and other hosted features have separate data flows (<a href="https://github.com/stablyai/orca/blob/v1.4.326/docs/site/content/docs/telemetry.mdx">docs</a>).</li>
+<li><strong>Paseo:</strong> says it sends no telemetry. Mobile push notifications carry short previews by default; turn on "Hide notification previews" (<a href="https://paseo.sh/docs/security">docs</a>).</li>
+<li><strong>Herdr:</strong> checks herdr.dev for new versions and agent detection rules by default. Under <code>[update]</code> in its config, set <code>version_check = false</code> and <code>manifest_check = false</code> (<a href="https://github.com/herdrdev/herdr/blob/v0.9.5/src/config/model.rs">source</a>).</li>
+<li><strong>Your agent</strong> has its own settings. For Claude Code: <code>DISABLE_TELEMETRY=1</code> and <code>DISABLE_ERROR_REPORTING=1</code> (<a href="https://code.claude.com/docs/en/data-usage">data usage</a>).</li>
+</ul>
+
+<h2>Which one</h2>
+<ul>
+<li><strong>You live in a terminal:</strong> Herdr. Smallest, and it adds no permission flags.</li>
+<li><strong>You want to reach home without a VPN or an account:</strong> Paseo's relay did that. Expect the first OpenCode launch to fail.</li>
+<li><strong>You want a desktop workspace with bots:</strong> Orca (bots are in its docs; we did not test them). Change the permission setting first.</li>
+<li><strong>You want one machine to hand work to another:</strong> T3 Code did that once we used HTTPS. Remember that we already use it.</li>
+</ul>
+
+<h2>Not tested</h2>
+<p>Paid agents doing real work, account switching, real phones and phone apps, voice, diff comments, startup time, Tailscale, T3 Connect, Orca Relay and bots, Paseo Hub, macOS and Windows, desktop apps on real hardware, upgrades, stricter permission modes, long sessions, large projects and cost.</p>
+
+<h2>Official homes</h2>
+<p><a href="https://github.com/stablyai/orca">Orca</a>, <a href="https://github.com/pingdotgg/t3code">T3 Code</a>, <a href="https://github.com/getpaseo/paseo">Paseo</a>, <a href="https://github.com/herdrdev/herdr">Herdr</a>. Some package names on npm belong to other projects, so install from each project's own instructions.</p>
+
+<h2>Contact</h2>
+<p>Spotted a mistake? <a href="mailto:hello@stackthat.xyz">hello@stackthat.xyz</a></p>
+</main>
+<footer><a href="/">Home</a> · <a href="/privacy/">Privacy policy</a></footer>
+</body>
+</html>
